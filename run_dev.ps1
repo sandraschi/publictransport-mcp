@@ -1,4 +1,4 @@
-# Quick Development Runner
+﻿# Quick Development Runner
 # Run frontend outside Docker for instant hot-reload
 
 Write-Host "`n🚀 Publictransport Dev Mode" -ForegroundColor Cyan
@@ -39,4 +39,4 @@ Write-Host "   URL: http://localhost:3080`n" -ForegroundColor Green
 
 cd frontend
 & .\.venv\Scripts\Activate.ps1
-uvicorn app:app --host 0.0.0.0 --port 3080 --reload
+uvicorn app:app --host 127.0.0.1 --port 3080 --reload
