@@ -2,12 +2,12 @@
 <#
 .SYNOPSIS
     Automated repository backup using Windows native compression
-    
+
 .DESCRIPTION
     Creates a compressed ZIP backup of the repository and saves to:
     1. Desktop\repo backup\
     2. N:\backup\dev\repos\
-    
+
     Excludes:
     - .venv/ (virtual environments)
     - __pycache__/ (Python cache)
@@ -17,7 +17,7 @@
     - VirtualBox files (*.vdi, *.vmdk, *.vbox)
     - Test artifacts (MagicMock/, sandboxes/, quarantine/)
     - Logs (*.log)
-    
+
 .PARAMETER IncludeBuild
     Include dist/ and build/ folders (default: false)
 .PARAMETER BackupTargets
@@ -30,11 +30,11 @@
     Display usage information and exit.
 .PARAMETER BackupData
     Include large GTFS/data artifacts (archives, SQLite dumps, generated markdown). Default skips them.
-    
+
 .EXAMPLE
     .\scripts\backup-repo.ps1
     # Creates backup in Desktop\repo backup and N:\backup\dev\repos
-    
+
 .EXAMPLE
     .\scripts\backup-repo.ps1 -IncludeBuild
     # Creates backup including build artifacts
@@ -79,9 +79,9 @@ function Convert-ToAbsolutePath {
     return [System.IO.Path]::GetFullPath((Join-Path (Get-Location) $PathValue))
 }
 
-Write-Host "`nâ•”â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•-" -ForegroundColor Magenta
-Write-Host "â•‘       ðŸ“¦ Repository Backup (Windows Native ZIP) ðŸ“¦      â•‘" -ForegroundColor Magenta
-Write-Host "â•šâ•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•`n" -ForegroundColor Magenta
+Write-Host "`n+===========================================================+" -ForegroundColor Magenta
+Write-Host "|        Repository Backup (Windows Native ZIP)       |" -ForegroundColor Magenta
+Write-Host "+===========================================================+`n" -ForegroundColor Magenta
 
 # Resolve source path
 if ($SourcePath) {
@@ -91,21 +91,21 @@ if ($SourcePath) {
 }
 
 if (-not (Test-Path $sourceDirectory)) {
-    Write-Host "âŒ Error: Source path not found: $sourceDirectory" -ForegroundColor Red
+    Write-Host "[X] Error: Source path not found: $sourceDirectory" -ForegroundColor Red
     exit 1
 }
 
 # Sanity check: prevent running directly on root drives
 $rootPath = [System.IO.Path]::GetPathRoot($sourceDirectory)
 if ($rootPath -and [System.IO.Path]::GetFullPath($sourceDirectory).TrimEnd('\') -eq $rootPath.TrimEnd('\')) {
-    Write-Host "âŒ Refusing to back up root drive: $sourceDirectory" -ForegroundColor Red
+    Write-Host "[X] Refusing to back up root drive: $sourceDirectory" -ForegroundColor Red
     exit 1
 }
 
 # Check repo markers
 $gitFolder = Join-Path $sourceDirectory ".git"
 if (-not (Test-Path $gitFolder)) {
-    Write-Host "âŒ Error: Source path must be a git repository (.git folder not found)." -ForegroundColor Red
+    Write-Host "[X] Error: Source path must be a git repository (.git folder not found)." -ForegroundColor Red
     exit 1
 }
 
@@ -139,7 +139,7 @@ if ($BackupTargets -and $BackupTargets.Count -gt 0) {
         if ($absolute) {
             $targetList += [pscustomobject]@{ Label = $targetPath; Root = $absolute }
         } else {
-            Write-Host "âš ï¸  Skipping invalid target: $targetPath" -ForegroundColor Yellow
+            Write-Host "[!]  Skipping invalid target: $targetPath" -ForegroundColor Yellow
         }
     }
 } else {
@@ -152,7 +152,7 @@ if ($BackupTargets -and $BackupTargets.Count -gt 0) {
 }
 
 if (-not $targetList -or $targetList.Count -eq 0) {
-    Write-Host "âŒ No valid backup targets defined." -ForegroundColor Red
+    Write-Host "[X] No valid backup targets defined." -ForegroundColor Red
     exit 1
 }
 
@@ -163,12 +163,12 @@ foreach ($target in $targetList) {
 
     if (-not (Test-Path $rootPath)) {
         New-Item -ItemType Directory -Path $rootPath -Force | Out-Null
-        Write-Host "âœ… Created target root: $rootPath" -ForegroundColor Green
+        Write-Host "[OK] Created target root: $rootPath" -ForegroundColor Green
     }
 
     if (-not (Test-Path $repoTargetDir)) {
         New-Item -ItemType Directory -Path $repoTargetDir -Force | Out-Null
-        Write-Host "âœ… Created: $repoTargetDir" -ForegroundColor Green
+        Write-Host "[OK] Created: $repoTargetDir" -ForegroundColor Green
     }
 
     $backupPath = Join-Path $repoTargetDir $backupName
@@ -182,7 +182,7 @@ foreach ($target in $targetList) {
 
 $repoRoot = $repoInfo.FullName
 
-Write-Host "ðŸ“‹ Backup Configuration:" -ForegroundColor Cyan
+Write-Host " Backup Configuration:" -ForegroundColor Cyan
 Write-Host "  Repository:    $repoName" -ForegroundColor White
 Write-Host "  Source path:   $repoRoot" -ForegroundColor White
 Write-Host "  Timestamp:     $timestamp" -ForegroundColor White
@@ -260,13 +260,13 @@ $exclusions += $excludeLargeTestFiles
 if (-not $BackupData) {
     $exclusions += $dataExclusions
 } else {
-    Write-Host "ðŸ’¾ Including GTFS/data artifacts (--BackupData enabled)" -ForegroundColor Cyan
+    Write-Host " Including GTFS/data artifacts (--BackupData enabled)" -ForegroundColor Cyan
 }
 
 if (-not $FullHistory) {
     $exclusions += ".git"
 } else {
-    Write-Host "ðŸ“š Including .git history (--FullHistory enabled)" -ForegroundColor Cyan
+    Write-Host " Including .git history (--FullHistory enabled)" -ForegroundColor Cyan
 }
 
 if (-not $IncludeBuild) {
@@ -299,14 +299,14 @@ $wildcardPatterns = $normalizedExclusions | ForEach-Object {
     [System.Management.Automation.WildcardPattern]::new($_, [System.Management.Automation.WildcardOptions]::IgnoreCase)
 }
 
-Write-Host "ðŸš« Excluding:" -ForegroundColor Yellow
+Write-Host "[X] Excluding:" -ForegroundColor Yellow
 foreach ($excl in $normalizedExclusions) {
     Write-Host "  - $excl" -ForegroundColor Gray
 }
 Write-Host ""
 
 # Calculate sizes
-Write-Host "ðŸ“Š Analyzing repository size..." -ForegroundColor Cyan
+Write-Host " Analyzing repository size..." -ForegroundColor Cyan
 
 $allFiles = Get-ChildItem -Path $sourceDirectory -Recurse -File -ErrorAction SilentlyContinue
 $totalSize = ($allFiles | Measure-Object -Property Length -Sum).Sum / 1MB
@@ -315,18 +315,18 @@ $totalSize = ($allFiles | Measure-Object -Property Length -Sum).Sum / 1MB
 $backupFiles = $allFiles | Where-Object {
     $file = $_
     $shouldExclude = $false
-    
+
     if ($file.Attributes -band [System.IO.FileAttributes]::ReparsePoint) {
         return $false
     }
-    
+
     foreach ($pattern in $wildcardPatterns) {
         if ($pattern.IsMatch($file.FullName)) {
             $shouldExclude = $true
             break
         }
     }
-    
+
     -not $shouldExclude
 }
 
@@ -339,13 +339,13 @@ Write-Host "  Backup size:   $([math]::Round($backupSize, 2)) MB" -ForegroundCol
 Write-Host "  Reduction:     $([math]::Round(($excludedSize / $totalSize) * 100, 1))%`n" -ForegroundColor Cyan
 
 # Create backup
-Write-Host "ðŸ”„ Creating backups..." -ForegroundColor Cyan
+Write-Host "^ Creating backups..." -ForegroundColor Cyan
 
 try {
     Add-Type -AssemblyName System.IO.Compression.FileSystem
 
     foreach ($detail in $targetDetails) {
-        Write-Host "  â†’ $($detail.Label)..." -ForegroundColor Gray
+        Write-Host "  -> $($detail.Label)..." -ForegroundColor Gray
         if (Test-Path $detail.BackupFile) {
             Remove-Item $detail.BackupFile -Force
         }
@@ -359,13 +359,13 @@ try {
         }
 
         $zipArchive.Dispose()
-        Write-Host "  âœ… $($detail.Label) backup complete (folder structure preserved)" -ForegroundColor Green
+        Write-Host "  [OK] $($detail.Label) backup complete (folder structure preserved)" -ForegroundColor Green
     }
 
-    Write-Host "`nâœ… Backups created successfully with folder structure!`n" -ForegroundColor Green
+    Write-Host "`n[OK] Backups created successfully with folder structure!`n" -ForegroundColor Green
 
 } catch {
-    Write-Host "âŒ Error creating backup: $_" -ForegroundColor Red
+    Write-Host "[X] Error creating backup: $_" -ForegroundColor Red
     exit 1
 }
 
@@ -375,11 +375,11 @@ if (Test-Path $primaryBackup) {
     $compressionRatio = if ($backupSize -gt 0) { ($finalSize / $backupSize) * 100 } else { 0 }
 
     Write-Host ""
-    Write-Host "â•”â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•-" -ForegroundColor Green
-    Write-Host "â•‘              ðŸ“¦ Backup Complete! ðŸ“¦                     â•‘" -ForegroundColor Green
-    Write-Host "â•šâ•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•" -ForegroundColor Green
+    Write-Host "+===========================================================+" -ForegroundColor Green
+    Write-Host "|               Backup Complete!                      |" -ForegroundColor Green
+    Write-Host "+===========================================================+" -ForegroundColor Green
     Write-Host ""
-    Write-Host "ðŸ“Š Backup Statistics:" -ForegroundColor Cyan
+    Write-Host " Backup Statistics:" -ForegroundColor Cyan
     Write-Host "  File:           $backupName" -ForegroundColor White
     foreach ($detail in $targetDetails) {
         Write-Host "  Location:       $($detail.BackupFile)" -ForegroundColor White
@@ -391,16 +391,16 @@ if (Test-Path $primaryBackup) {
     Write-Host "  Method:         .NET ZIP API (folder structure preserved)" -ForegroundColor Green
     Write-Host ""
 
-    Write-Host "ðŸ’¡ To restore:" -ForegroundColor Cyan
+    Write-Host " To restore:" -ForegroundColor Cyan
     Write-Host "  Expand-Archive -Path `"$primaryBackup`" -DestinationPath `"destination-folder`"" -ForegroundColor Gray
     Write-Host ""
 
 } else {
-    Write-Host "âŒ Error: Primary backup file not created" -ForegroundColor Red
+    Write-Host "[X] Error: Primary backup file not created" -ForegroundColor Red
     foreach ($detail in $targetDetails) {
         Write-Host "  $($detail.Label): $(Test-Path $detail.BackupFile)" -ForegroundColor Gray
     }
     exit 1
 }
 
-Write-Host "âœ… Done!`n" -ForegroundColor Green
+Write-Host "[OK] Done!`n" -ForegroundColor Green

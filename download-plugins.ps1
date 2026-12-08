@@ -26,10 +26,10 @@ foreach ($plugin in $plugins.GetEnumerator()) {
     Write-Host "Downloading $($plugin.Key)..."
     try {
         Invoke-WebRequest -Uri $plugin.Value -OutFile $outputPath -UseBasicParsing
-        Write-Host "âœ“ Downloaded $($plugin.Key)" -ForegroundColor Green
+        Write-Host "[OK] Downloaded $($plugin.Key)" -ForegroundColor Green
     }
     catch {
-        Write-Host "âœ- Failed to download $($plugin.Key): $_" -ForegroundColor Red
+        Write-Host "[X] Failed to download $($plugin.Key): $_" -ForegroundColor Red
     }
 }
 
